@@ -17,6 +17,7 @@ def schedule_mapper(context):
         executable="fastlivo_mapping",
         name="laserMapping",
         parameters=parameters,
+        sigterm_timeout="30",
         output="screen",
     )
     # Resolve the period while the include's launch scope is still active.

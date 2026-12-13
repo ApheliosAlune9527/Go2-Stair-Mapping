@@ -78,6 +78,10 @@ go2_write_hotspot_xml() {
       </Interfaces>
       <AllowMulticast>true</AllowMulticast>
     </General>
+    <Discovery>
+      <ParticipantIndex>auto</ParticipantIndex>
+      <MaxAutoParticipantIndex>64</MaxAutoParticipantIndex>
+    </Discovery>
   </Domain>
 </CycloneDDS>
 EOF

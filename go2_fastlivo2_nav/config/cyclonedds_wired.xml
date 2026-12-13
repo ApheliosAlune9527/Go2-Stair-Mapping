@@ -9,6 +9,7 @@
     </General>
     <Discovery>
       <ParticipantIndex>auto</ParticipantIndex>
+      <MaxAutoParticipantIndex>64</MaxAutoParticipantIndex>
       <Peers>
         <Peer Address="192.168.123.18" />
         <Peer Address="192.168.123.99" />
