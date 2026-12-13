@@ -13,7 +13,13 @@ GO2_SCRIPTS_DIR="$GO2_NAV_ROOT/scripts"
 GO2_CONTAINER_ROOT="/workspace/go2_fastlivo2_nav"
 GO2_CONTAINER_NAME="${GO2_CONTAINER_NAME:-go2_fastlivo2_nav}"
 GO2_IMAGE="${GO2_FASTLIVO2_IMAGE:-go2-fastlivo2-nav:humble}"
-GO2_DATA_ROOT="${GO2_DATA_ROOT:-$HOME/go2_demo_data}"
+if [[ -z "${GO2_DATA_ROOT:-}" ]]; then
+    if [[ -d /go2_data && -w /go2_data ]]; then
+        GO2_DATA_ROOT="/go2_data/go2_demo_data"
+    else
+        GO2_DATA_ROOT="$HOME/go2_demo_data"
+    fi
+fi
 GO2_MAPS_DIR="$GO2_DATA_ROOT/maps"
 GO2_BAGS_DIR="$GO2_DATA_ROOT/bags"
 GO2_HOTSPOT_XML="/tmp/go2_cyclonedds_hotspot.xml"
