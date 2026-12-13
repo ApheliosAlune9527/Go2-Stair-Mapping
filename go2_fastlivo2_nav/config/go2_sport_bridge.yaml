@@ -1,0 +1,14 @@
+/go2_sport_bridge:
+  ros__parameters:
+    use_sim_time: false
+    adapter: "mock"
+    max_vx_mps: 0.25
+    max_vy_mps: 0.15
+    max_vyaw_rps: 0.45
+    cmd_timeout_s: 0.35
+    control_rate_hz: 20.0
+    network_interface: "eth10"
+    sdk_domain_id: 0
+    cmd_vel_topic: "/cmd_vel"
+    estop_topic: "/go2_nav/estop"
+    rearm_service: "/go2_nav/rearm"
