@@ -497,6 +497,7 @@ class ConfigTests(unittest.TestCase):
         self.assertIn("ros2 topic echo --no-daemon --once /go2_nav/bridge_status", script)
         self.assertIn("ros2 topic info --no-daemon --spin-time 2", script)
         self.assertIn("/viz/livox_360", script)
+        self.assertIn("Unknown topic", script)
         self.assertNotIn("${count:-0}", script)
 
     def test_required_source_files_use_lf(self):

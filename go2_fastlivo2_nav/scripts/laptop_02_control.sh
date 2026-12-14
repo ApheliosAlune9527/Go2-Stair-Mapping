@@ -88,6 +88,8 @@ case "$ACTION" in
             count="$(awk -F': ' '/Publisher count/{print $2}' <<<"$info_out")"
             if [[ -n "$count" ]]; then
                 printf '    %-30s 发布者: %s\n' "$topic" "$count"
+            elif grep -q "Unknown topic" <<<"$info_out"; then
+                printf '    %-30s 发布者: 0\n' "$topic"
             else
                 err_line="$(awk 'NF {last=$0} END {print last}' <<<"$info_out")"
                 printf '    %-30s 查询失败%s\n' "$topic" "${err_line:+ ($err_line)}"
