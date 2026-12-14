@@ -70,7 +70,7 @@ Visualization Manager:
       Selectable: true
       Size (Pixels): 3
       Size (m): 0.035
-      Style: Flat Squares
+      Style: Points
       Topic:
         Depth: 5
         Durability Policy: Volatile

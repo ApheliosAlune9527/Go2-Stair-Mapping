@@ -45,6 +45,7 @@ def generate_launch_description():
         parameters=[{
             "voxel_size": ParameterValue(LaunchConfiguration("viz_voxel_size"), value_type=float),
             "max_rate_hz": ParameterValue(LaunchConfiguration("viz_max_rate_hz"), value_type=float),
+            "max_points": ParameterValue(LaunchConfiguration("viz_max_points"), value_type=int),
         }],
     )
     livox_360_throttler = Node(
@@ -67,8 +68,9 @@ def generate_launch_description():
             "enable_pcd_save", default_value="config", choices=["config", "true", "false"],
             description="Override pcd_save.pcd_save_en or use the YAML value",
         ),
-        DeclareLaunchArgument("viz_voxel_size", default_value="0.05"),
-        DeclareLaunchArgument("viz_max_rate_hz", default_value="2.5"),
+        DeclareLaunchArgument("viz_voxel_size", default_value="0.03"),
+        DeclareLaunchArgument("viz_max_rate_hz", default_value="10.0"),
+        DeclareLaunchArgument("viz_max_points", default_value="8000"),
         DeclareLaunchArgument("mapper_start_delay_s", default_value="1.0"),
         blackboard,
         odom_adapter,

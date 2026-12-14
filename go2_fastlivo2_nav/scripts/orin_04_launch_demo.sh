@@ -95,8 +95,9 @@ LAUNCH_ARGS=(
     "config_dir:=$GO2_CONTAINER_ROOT/config"
     "launch_sensors:=true"
     "enable_pcd_save:=$PCD_SAVE"
-    "viz_voxel_size:=0.05"
-    "viz_max_rate_hz:=4.0"
+    "viz_voxel_size:=0.03"
+    "viz_max_rate_hz:=10.0"
+    "viz_max_points:=8000"
 )
 if ((${#EXTRA_ARGS[@]})); then
     LAUNCH_ARGS+=("${EXTRA_ARGS[@]}")

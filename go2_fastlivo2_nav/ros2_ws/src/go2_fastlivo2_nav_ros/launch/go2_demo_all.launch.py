@@ -27,6 +27,7 @@ def launch_stages(context):
             "enable_pcd_save": LaunchConfiguration("enable_pcd_save"),
             "viz_voxel_size": LaunchConfiguration("viz_voxel_size"),
             "viz_max_rate_hz": LaunchConfiguration("viz_max_rate_hz"),
+            "viz_max_points": LaunchConfiguration("viz_max_points"),
             "mapper_start_delay_s": str(mapper_start_delay),
         }),
     ]
@@ -45,7 +46,8 @@ def generate_launch_description():
         config_dir_argument(),
         DeclareLaunchArgument("launch_sensors", default_value="true", choices=["true", "false"]),
         DeclareLaunchArgument("enable_pcd_save", default_value="true", choices=["true", "false"]),
-        DeclareLaunchArgument("viz_voxel_size", default_value="0.05"),
-        DeclareLaunchArgument("viz_max_rate_hz", default_value="2.5"),
+        DeclareLaunchArgument("viz_voxel_size", default_value="0.03"),
+        DeclareLaunchArgument("viz_max_rate_hz", default_value="10.0"),
+        DeclareLaunchArgument("viz_max_points", default_value="8000"),
         OpaqueFunction(function=launch_stages),
     ])

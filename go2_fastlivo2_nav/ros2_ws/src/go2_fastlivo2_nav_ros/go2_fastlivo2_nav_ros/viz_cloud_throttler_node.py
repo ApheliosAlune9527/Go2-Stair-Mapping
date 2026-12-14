@@ -91,9 +91,9 @@ class VizCloudThrottlerNode(Node):
         super().__init__("viz_cloud_throttler")
         input_topic = str(self.declare_parameter("input_topic", "/cloud_registered").value)
         output_topic = str(self.declare_parameter("output_topic", "/viz/cloud_registered_rgb").value)
-        rate = self.declare_parameter("max_rate_hz", 2.5).value
-        self._voxel_size = self.declare_parameter("voxel_size", 0.05).value
-        self._max_points = self.declare_parameter("max_points", 4000).value
+        rate = self.declare_parameter("max_rate_hz", 10.0).value
+        self._voxel_size = self.declare_parameter("voxel_size", 0.03).value
+        self._max_points = self.declare_parameter("max_points", 8000).value
         self._min_range_m = float(self.declare_parameter("min_range_m", 0.0).value)
         if not all(math.isfinite(value) and value > 0 for value in (rate, self._voxel_size, self._max_points)):
             raise ValueError("Rate, voxel size and point limit must be finite and positive")
