@@ -78,15 +78,20 @@ case "$ACTION" in
     status)
         echo "=== [笔记本 02] 状态 STATUS ==="
         go2_print_network
-        go2_refresh_ros2_daemon
         go2_info "运动桥状态 /go2_nav/bridge_status（最多等 5 秒）:"
-        if ! timeout 5 ros2 topic echo --once /go2_nav/bridge_status std_msgs/msg/String; then
+        if ! timeout 5 ros2 topic echo --no-daemon --once /go2_nav/bridge_status std_msgs/msg/String; then
             go2_warn "5 秒内没收到 /go2_nav/bridge_status（mapping 模式没有运动桥，属正常）。"
         fi
-        go2_info "关键话题发布者数量:"
-        for topic in /viz/cloud_registered_rgb /odom /local_costmap/costmap /plan; do
-            count="$(timeout 10 ros2 topic info "$topic" 2>/dev/null | awk -F': ' '/Publisher count/{print $2}' || true)"
-            printf '    %-30s 发布者: %s\n' "$topic" "${count:-0}"
+        go2_info "关键话题发布者数量（直连 DDS，不依赖 ros2 daemon）:"
+        for topic in /viz/cloud_registered_rgb /viz/livox_360 /odom /local_costmap/costmap /plan; do
+            info_out="$(timeout 10 ros2 topic info --no-daemon --spin-time 2 "$topic" 2>&1 || true)"
+            count="$(awk -F': ' '/Publisher count/{print $2}' <<<"$info_out")"
+            if [[ -n "$count" ]]; then
+                printf '    %-30s 发布者: %s\n' "$topic" "$count"
+            else
+                err_line="$(awk 'NF {last=$0} END {print last}' <<<"$info_out")"
+                printf '    %-30s 查询失败%s\n' "$topic" "${err_line:+ ($err_line)}"
+            fi
         done
         ;;
 esac

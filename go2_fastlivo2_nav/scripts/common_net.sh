@@ -164,14 +164,31 @@ go2_source_ros_humble() {
     fi
 }
 
-# Restarts the ros2 CLI daemon when the DDS environment changed since it started,
-# otherwise `ros2 topic ...` may report a stale graph from another network mode.
+# Restarts the ros2 CLI daemon when the DDS environment changed or the daemon
+# is unhealthy (for example, stuck in `!rclpy.ok()` after a signal), otherwise
+# `ros2 topic ...` may report a stale graph or fail with an XML-RPC fault.
 go2_refresh_ros2_daemon() {
     local sig_file="/tmp/go2_ros2_daemon_sig_$(id -u)"
     local sig="${RMW_IMPLEMENTATION:-}|${ROS_DOMAIN_ID:-}|${CYCLONEDDS_URI:-}|${ROS_LOCALHOST_ONLY:-}"
+    local need_restart=0
     if [[ ! -f "$sig_file" ]] || [[ "$(cat "$sig_file" 2>/dev/null)" != "$sig" ]]; then
+        need_restart=1
+    elif ! ros2 daemon status 2>/dev/null | grep -q 'The daemon is running'; then
+        need_restart=1
+    elif ! timeout 4 ros2 topic list >/dev/null 2>&1; then
+        need_restart=1
+    fi
+    if [[ "$need_restart" -eq 1 ]]; then
         ros2 daemon stop >/dev/null 2>&1 || true
-        ros2 daemon start >/dev/null 2>&1 || true
+        if ros2 daemon status 2>/dev/null | grep -q 'The daemon is running'; then
+            pkill -f "ros2cli\.daemon\.daemonize.*--ros-domain-id ${ROS_DOMAIN_ID:-0}" >/dev/null 2>&1 || true
+            sleep 0.3
+        fi
+        if command -v setsid >/dev/null 2>&1; then
+            setsid --wait ros2 daemon start >/dev/null 2>&1 || true
+        else
+            ros2 daemon start >/dev/null 2>&1 || true
+        fi
         printf '%s' "$sig" >"$sig_file" 2>/dev/null || true
         go2_info "已按当前网络配置重启 ros2 daemon，等待 3 秒做 DDS 发现..."
         sleep 3

@@ -492,6 +492,13 @@ class ConfigTests(unittest.TestCase):
                     ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
                     py_compile.compile(str(path), cfile=str(Path(temp) / f"{index}.pyc"), doraise=True)
 
+    def test_laptop_status_script_bypasses_ros2_daemon(self):
+        script = (PROJECT_DIR / "scripts" / "laptop_02_control.sh").read_text(encoding="utf-8")
+        self.assertIn("ros2 topic echo --no-daemon --once /go2_nav/bridge_status", script)
+        self.assertIn("ros2 topic info --no-daemon --spin-time 2", script)
+        self.assertIn("/viz/livox_360", script)
+        self.assertNotIn("${count:-0}", script)
+
     def test_required_source_files_use_lf(self):
         extensions = {".sh", ".py", ".yaml", ".json", ".xml"}
         for path in PROJECT_DIR.rglob("*"):
