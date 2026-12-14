@@ -3,9 +3,16 @@ FROM ros:humble-perception-jammy
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG BUILD_JOBS=2
 ARG DEBIAN_FRONTEND=noninteractive
+ARG APT_MIRROR_HOST=""
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+RUN if [ -n "${APT_MIRROR_HOST}" ]; then \
+        sed -i "s|http://ports.ubuntu.com/ubuntu-ports|http://${APT_MIRROR_HOST}/ubuntu-ports|g; s|http://archive.ubuntu.com/ubuntu|http://${APT_MIRROR_HOST}/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://${APT_MIRROR_HOST}/ubuntu|g" /etc/apt/sources.list; \
+        if [ -f /usr/share/ros-apt-source/ros2.sources ]; then \
+            sed -i "s|http://packages.ros.org/ros2/ubuntu|http://${APT_MIRROR_HOST}/ros2/ubuntu|g; s|^Types: deb deb-src|Types: deb|" /usr/share/ros-apt-source/ros2.sources; \
+        fi; \
+    fi \
+    && apt-get -o Acquire::Retries=5 update \
+    && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
         build-essential cmake git ca-certificates bash-completion pkg-config \
         libapr1-dev libboost-thread-dev libeigen3-dev libfmt-dev libopencv-dev libpcl-dev \
         python3-colcon-common-extensions python3-pip python3-yaml python3-numpy \
@@ -90,6 +97,12 @@ RUN source /opt/ros/humble/setup.bash \
     && touch src/rpg_vikit_rational_polynomial/{vikit_common,vikit_py}/COLCON_IGNORE \
     && rm -rf /tmp/vikit_common \
     && ldconfig
+
+# Avoid recreating tf2_ros::TransformBroadcaster on every frame, which churns
+# DDS /tf endpoints and throws RCLError on SIGINT before savePCD() runs.
+COPY docker/fastlivo2_tf_broadcaster_fix.patch /tmp/fastlivo2_tf_broadcaster_fix.patch
+RUN git -C src/FAST-LIVO2-ROS2 apply /tmp/fastlivo2_tf_broadcaster_fix.patch \
+    && rm /tmp/fastlivo2_tf_broadcaster_fix.patch
 
 # Build the upstream workspace first so edits to our package reuse this layer.
 RUN source /opt/ros/humble/setup.bash \

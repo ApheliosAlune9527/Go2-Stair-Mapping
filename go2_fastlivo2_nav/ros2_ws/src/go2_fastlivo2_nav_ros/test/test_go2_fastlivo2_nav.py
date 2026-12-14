@@ -163,6 +163,24 @@ class CloudTests(unittest.TestCase):
             voxel_downsample_xyzrgb(b"abc", self.xyz, 12, 0.05, 10)
         self.assertEqual(voxel_downsample_xyzrgb(b"", self.xyz, 12, 0.05, 10), b"")
 
+    def test_throttler_ignores_empty_clouds_without_consuming_slot(self):
+        from go2_fastlivo2_nav_ros.viz_cloud_throttler_node import VizCloudThrottlerNode
+
+        node = object.__new__(VizCloudThrottlerNode)
+        node._voxel_size = 0.05
+        node._max_points = 4000
+        node._period = 0.4
+        node._next_publish = 0.0
+        warnings = []
+        node.get_logger = lambda: SimpleNamespace(warning=lambda msg, **_kw: warnings.append(msg))
+        published = []
+        node._publisher = SimpleNamespace(publish=published.append)
+        empty = SimpleNamespace(width=0, height=1, point_step=0, row_step=0, fields=[], data=b"", is_bigendian=False)
+        node._on_cloud(empty)
+        self.assertEqual(warnings, [])
+        self.assertEqual(published, [])
+        self.assertEqual(node._next_publish, 0.0)
+
 
 class SafetyTests(unittest.TestCase):
     def setUp(self):

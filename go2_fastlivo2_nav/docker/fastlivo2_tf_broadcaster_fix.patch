@@ -1,0 +1,39 @@
+diff --git a/src/LIVMapper.cpp b/src/LIVMapper.cpp
+--- a/src/LIVMapper.cpp
++++ b/src/LIVMapper.cpp
+@@ -728,7 +728,15 @@ void LIVMapper::run(rclcpp::Node::SharedPtr &node)
+ 
+     // if (!p_imu->imu_time_init) continue;
+ 
+-    stateEstimationAndMapping();
++    try
++    {
++      stateEstimationAndMapping();
++    }
++    catch (const rclcpp::exceptions::RCLError &)
++    {
++      if (!rclcpp::ok()) break;
++      throw;
++    }
+   }
+   savePCD();
+ }
+@@ -1556,13 +1564,17 @@ void LIVMapper::publish_effect_world(const rclcpp::Publisher<sensor_msgs::msg::P
+ 
+ void LIVMapper::publish_odometry(const rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr &pubOdomAftMapped)
+ {
++  if (!rclcpp::ok()) return;
+   odomAftMapped.header.frame_id = "camera_init";
+   odomAftMapped.child_frame_id = "aft_mapped";
+   odomAftMapped.header.stamp = this->node->get_clock()->now(); //.ros::Time()fromSec(last_timestamp_lidar);
+   set_posestamp(odomAftMapped.pose.pose);
+ 
+   static std::shared_ptr<tf2_ros::TransformBroadcaster> br;
+-  br = std::make_shared<tf2_ros::TransformBroadcaster>(this->node);
++  if (!br)
++  {
++    br = std::make_shared<tf2_ros::TransformBroadcaster>(this->node);
++  }
+   tf2::Transform transform;
+   tf2::Quaternion q;
+   transform.setOrigin(tf2::Vector3(_state.pos_end(0), _state.pos_end(1), _state.pos_end(2)));

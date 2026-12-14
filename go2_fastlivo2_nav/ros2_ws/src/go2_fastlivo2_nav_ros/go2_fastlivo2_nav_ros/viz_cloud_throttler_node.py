@@ -94,10 +94,13 @@ class VizCloudThrottlerNode(Node):
         self.create_subscription(PointCloud2, "/cloud_registered", self._on_cloud, qos)
 
     def _on_cloud(self, cloud):
+        # FAST-LIVO2 emits empty PointCloud2 frames on LIO-only steps; skip them
+        # without consuming the throttle slot or warning.
+        if cloud.width == 0 or cloud.height == 0 or cloud.point_step == 0 or not cloud.data:
+            return
         now = time.monotonic()
         if now < self._next_publish:
             return
-        self._next_publish = now + self._period
         try:
             packed = packed_cloud_data(cloud.data, cloud.width, cloud.height, cloud.point_step, cloud.row_step)
             points = voxel_downsample_xyzrgb(
@@ -107,6 +110,9 @@ class VizCloudThrottlerNode(Node):
         except ValueError as error:
             self.get_logger().warning(f"Discarded malformed point cloud ({error})", throttle_duration_sec=5.0)
             return
+        if not points:
+            return
+        self._next_publish = now + self._period
         self._publisher.publish(PointCloud2(
             header=cloud.header,
             height=1,
