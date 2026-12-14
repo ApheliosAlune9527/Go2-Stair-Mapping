@@ -100,9 +100,13 @@ RUN source /opt/ros/humble/setup.bash \
 
 # Avoid recreating tf2_ros::TransformBroadcaster on every frame, which churns
 # DDS /tf endpoints and throws RCLError on SIGINT before savePCD() runs.
+# Drain all pending 200 Hz IMU callbacks per loop via a persistent executor and
+# drop per-message IMU/image log spam so mapping never lags behind real time.
 COPY docker/fastlivo2_tf_broadcaster_fix.patch /tmp/fastlivo2_tf_broadcaster_fix.patch
+COPY docker/fastlivo2_realtime_spin_fix.patch /tmp/fastlivo2_realtime_spin_fix.patch
 RUN git -C src/FAST-LIVO2-ROS2 apply /tmp/fastlivo2_tf_broadcaster_fix.patch \
-    && rm /tmp/fastlivo2_tf_broadcaster_fix.patch
+    && git -C src/FAST-LIVO2-ROS2 apply /tmp/fastlivo2_realtime_spin_fix.patch \
+    && rm /tmp/fastlivo2_tf_broadcaster_fix.patch /tmp/fastlivo2_realtime_spin_fix.patch
 
 # Build the upstream workspace first so edits to our package reuse this layer.
 RUN source /opt/ros/humble/setup.bash \

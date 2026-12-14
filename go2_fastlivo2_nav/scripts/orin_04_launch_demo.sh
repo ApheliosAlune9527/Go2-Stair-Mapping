@@ -96,7 +96,7 @@ LAUNCH_ARGS=(
     "launch_sensors:=true"
     "enable_pcd_save:=$PCD_SAVE"
     "viz_voxel_size:=0.05"
-    "viz_max_rate_hz:=2.5"
+    "viz_max_rate_hz:=4.0"
 )
 if ((${#EXTRA_ARGS[@]})); then
     LAUNCH_ARGS+=("${EXTRA_ARGS[@]}")
