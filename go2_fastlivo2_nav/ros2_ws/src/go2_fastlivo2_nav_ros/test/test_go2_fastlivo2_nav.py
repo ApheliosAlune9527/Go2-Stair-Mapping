@@ -181,6 +181,13 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(published, [])
         self.assertEqual(node._next_publish, 0.0)
 
+    def test_voxel_downsampling_filters_min_range(self):
+        origin = struct.pack("<fff", 0.0, 0.0, 0.0)
+        too_close = struct.pack("<fff", 0.30, 0.10, 0.0)
+        far = struct.pack("<fff", 1.50, 0.0, 0.20)
+        output = voxel_downsample_xyzrgb(origin + too_close + far, self.xyz, 12, 0.05, 100, min_range_m=0.45)
+        self.assertEqual(output, far)
+
 
 class SafetyTests(unittest.TestCase):
     def setUp(self):

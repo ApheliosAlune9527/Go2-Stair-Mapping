@@ -9,7 +9,9 @@ import numpy as np
 _POINT_FIELD_DTYPES = {1: "i1", 2: "u1", 3: "i2", 4: "u2", 5: "i4", 6: "u4", 7: "f4", 8: "f8"}
 
 
-def voxel_downsample_xyzrgb(points_bytes, fields, point_step, voxel_size, max_points, *, is_bigendian=False):
+def voxel_downsample_xyzrgb(
+    points_bytes, fields, point_step, voxel_size, max_points, *, is_bigendian=False, min_range_m=0.0
+):
     """Return packed first-in-voxel records, preserving all fields bit for bit.
 
     Supply consecutive point records and PointField-like objects or dictionaries.
@@ -19,6 +21,8 @@ def voxel_downsample_xyzrgb(points_bytes, fields, point_step, voxel_size, max_po
         raise ValueError("Point data must contain complete point records")
     if not math.isfinite(voxel_size) or voxel_size <= 0 or max_points <= 0:
         raise ValueError("Voxel size and point limit must be positive")
+    if not math.isfinite(min_range_m) or min_range_m < 0.0:
+        raise ValueError("Minimum range must be finite and non-negative")
 
     offsets = {}
     formats = {}
@@ -45,7 +49,10 @@ def voxel_downsample_xyzrgb(points_bytes, fields, point_step, voxel_size, max_po
     })
     points = np.frombuffer(points_bytes, dtype=dtype)
     xyz = np.column_stack([points[axis] for axis in axes]).astype(np.float64, copy=False)
-    valid = np.flatnonzero(np.isfinite(xyz).all(axis=1))
+    mask = np.isfinite(xyz).all(axis=1)
+    if min_range_m > 0.0:
+        mask &= np.einsum("ij,ij->i", xyz, xyz) >= min_range_m * min_range_m
+    valid = np.flatnonzero(mask)
     if not valid.size:
         return b""
     voxels = np.floor(xyz[valid] / voxel_size)
@@ -82,16 +89,21 @@ except ImportError:
 class VizCloudThrottlerNode(Node):
     def __init__(self):
         super().__init__("viz_cloud_throttler")
+        input_topic = str(self.declare_parameter("input_topic", "/cloud_registered").value)
+        output_topic = str(self.declare_parameter("output_topic", "/viz/cloud_registered_rgb").value)
         rate = self.declare_parameter("max_rate_hz", 2.5).value
         self._voxel_size = self.declare_parameter("voxel_size", 0.05).value
         self._max_points = self.declare_parameter("max_points", 4000).value
+        self._min_range_m = float(self.declare_parameter("min_range_m", 0.0).value)
         if not all(math.isfinite(value) and value > 0 for value in (rate, self._voxel_size, self._max_points)):
             raise ValueError("Rate, voxel size and point limit must be finite and positive")
+        if not math.isfinite(self._min_range_m) or self._min_range_m < 0.0:
+            raise ValueError("Minimum range must be finite and non-negative")
         self._period = 1.0 / rate
         self._next_publish = 0.0
         qos = QoSProfile(reliability=ReliabilityPolicy.BEST_EFFORT, history=HistoryPolicy.KEEP_LAST, depth=1)
-        self._publisher = self.create_publisher(PointCloud2, "/viz/cloud_registered_rgb", qos)
-        self.create_subscription(PointCloud2, "/cloud_registered", self._on_cloud, qos)
+        self._publisher = self.create_publisher(PointCloud2, output_topic, qos)
+        self.create_subscription(PointCloud2, input_topic, self._on_cloud, qos)
 
     def _on_cloud(self, cloud):
         # FAST-LIVO2 emits empty PointCloud2 frames on LIO-only steps; skip them
@@ -106,6 +118,7 @@ class VizCloudThrottlerNode(Node):
             points = voxel_downsample_xyzrgb(
                 packed, cloud.fields, cloud.point_step, self._voxel_size, self._max_points,
                 is_bigendian=cloud.is_bigendian,
+                min_range_m=getattr(self, "_min_range_m", 0.0),
             )
         except ValueError as error:
             self.get_logger().warning(f"Discarded malformed point cloud ({error})", throttle_duration_sec=5.0)

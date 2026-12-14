@@ -47,6 +47,20 @@ def generate_launch_description():
             "max_rate_hz": ParameterValue(LaunchConfiguration("viz_max_rate_hz"), value_type=float),
         }],
     )
+    livox_360_throttler = Node(
+        package="go2_fastlivo2_nav_ros",
+        executable="viz_cloud_throttler",
+        name="viz_livox_360_throttler",
+        output="screen",
+        parameters=[{
+            "input_topic": "/livox/lidar",
+            "output_topic": "/viz/livox_360",
+            "voxel_size": 0.06,
+            "max_rate_hz": 5.0,
+            "max_points": 3500,
+            "min_range_m": 0.45,
+        }],
+    )
     return LaunchDescription([
         config_dir_argument(),
         DeclareLaunchArgument(
@@ -59,5 +73,6 @@ def generate_launch_description():
         blackboard,
         odom_adapter,
         cloud_throttler,
+        livox_360_throttler,
         OpaqueFunction(function=schedule_mapper),
     ])

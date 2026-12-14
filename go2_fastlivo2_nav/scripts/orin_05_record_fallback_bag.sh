@@ -33,6 +33,7 @@ done
 
 TOPICS=(
     /viz/cloud_registered_rgb
+    /viz/livox_360
     /viz/path
     /odom
     /tf
