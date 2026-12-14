@@ -2,7 +2,11 @@
 
 在 Go2 背部 Jetson Orin NX（Ubuntu 20.04 / JetPack 5 / `5.10.104-tegra`）上用 Docker 运行 ROS 2 Humble：Livox MID-360S + RealSense D435i → FAST-LIVO2 彩色三维建图 → Nav2 局部避障导航 → Unitree SportClient 运动桥。笔记本（Ubuntu 22.04 + ROS 2 Humble）通过 EasyTier / 手机热点 / 网线用 RViz2 实时查看，并在 RViz2 里点击 `2D Goal Pose` 让 Go2 自主走到目标点。
 
-完整的逐步实操（12/14 ~ 12/17，含应急预案）见 **[操作手册_一键复制粘贴.md](操作手册_一键复制粘贴.md)**。本 README 是速查。
+完整的一键复制粘贴逐步指引已拆分为两份手册：
+- 首次安装、无线网卡、EasyTier 与构建镜像：**[部署手册_一键复制粘贴.md](部署手册_一键复制粘贴.md)**
+- 日常建图、安全演练、参观现场一镜到底演示与应急回放：**[操作手册_一键复制粘贴.md](操作手册_一键复制粘贴.md)**
+
+本 README 是目录与接口速查。
 
 ---
 
