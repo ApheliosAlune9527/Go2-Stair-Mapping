@@ -68,7 +68,7 @@ Visualization Manager:
       Name: FAST-LIVO2 彩色三维地图
       Position Transformer: XYZ
       Selectable: true
-      Size (Pixels): 3
+      Size (Pixels): 2
       Size (m): 0.035
       Style: Points
       Topic:
