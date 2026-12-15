@@ -56,9 +56,9 @@ def generate_launch_description():
         parameters=[{
             "input_topic": "/livox/lidar",
             "output_topic": "/viz/livox_360",
-            "voxel_size": 0.04,
-            "max_rate_hz": 12.0,
-            "max_points": 4500,
+            "voxel_size": 0.08,
+            "max_rate_hz": 6.0,
+            "max_points": 1800,
             "min_range_m": 0.45,
         }],
     )

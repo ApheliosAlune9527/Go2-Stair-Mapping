@@ -48,7 +48,7 @@
 | 话题 / 服务 | 类型 | 说明 |
 | :--- | :--- | :--- |
 | `/viz/cloud_registered_rgb` | `sensor_msgs/msg/PointCloud2` | 彩色点云（`camera_init`，Best Effort，10.0 Hz，3 cm 体素，单帧上限 8000 点） |
-| `/viz/livox_360` | `sensor_msgs/msg/PointCloud2` | 360° 实时雷达点云（`livox_frame`，Best Effort，原生 10 Hz，4 cm 体素，4500 点上限，盲区过滤 0.45 m） |
+| `/viz/livox_360` | `sensor_msgs/msg/PointCloud2` | 360° 实时雷达点云（`livox_frame`，Best Effort，6.0 Hz，8 cm 体素，1800 点上限，盲区过滤 0.45 m） |
 | `/viz/path` | `nav_msgs/msg/Path` | Go2 轨迹（`map`，Transient Local） |
 | `/odom` | `nav_msgs/msg/Odometry` | `map` → `base_link` |
 | `/local_costmap/costmap` | `nav_msgs/msg/OccupancyGrid` | Nav2 局部代价地图 |
