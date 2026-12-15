@@ -18,6 +18,7 @@ def generate_launch_description():
             "autostart": "true",
             # Humble's navigation_launch.py uses this value in a PythonExpression.
             "use_composition": "False",
+            "log_level": "warn",
             "params_file": config_file("go2_nav2_params.yaml"),
         }.items(),
     )

@@ -15,7 +15,7 @@ def generate_launch_description():
         package="livox_ros_driver2",
         executable="livox_ros_driver2_node",
         name="livox_lidar_publisher",
-        output="screen",
+        output="log",
         condition=IfCondition(launch_sensors),
         parameters=[{
             "xfer_format": 0,
@@ -32,7 +32,7 @@ def generate_launch_description():
         executable="realsense2_camera_node",
         namespace="",
         name="camera",
-        output="screen",
+        output="log",
         condition=IfCondition(launch_sensors),
         parameters=[{
             "camera_name": "camera",
@@ -58,7 +58,7 @@ def generate_launch_description():
             executable="static_transform_publisher",
             name=f"static_tf_{child}",
             arguments=arguments,
-            output="screen",
+            output="log",
         )
         for child, arguments in static_tf_arguments()
     ]

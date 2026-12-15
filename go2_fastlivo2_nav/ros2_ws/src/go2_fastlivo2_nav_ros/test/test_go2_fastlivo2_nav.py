@@ -501,6 +501,15 @@ class ConfigTests(unittest.TestCase):
                     ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
                     py_compile.compile(str(path), cfile=str(Path(temp) / f"{index}.pyc"), doraise=True)
 
+    def test_high_rate_launch_nodes_avoid_ssh_screen_backpressure(self):
+        for name in ("01_sensors.launch.py", "02_fast_livo2.launch.py"):
+            source = (PACKAGE_DIR / "launch" / name).read_text(encoding="utf-8")
+            self.assertNotIn('output="screen"', source)
+            self.assertNotIn("output='screen'", source)
+            self.assertIn('output="log"', source)
+        nav_source = (PACKAGE_DIR / "launch" / "03_nav2_bridge.launch.py").read_text(encoding="utf-8")
+        self.assertIn('"log_level": "warn"', nav_source)
+
     def test_laptop_status_script_bypasses_ros2_daemon(self):
         script = (PROJECT_DIR / "scripts" / "laptop_02_control.sh").read_text(encoding="utf-8")
         self.assertIn("ros2 topic echo --no-daemon --once /go2_nav/bridge_status", script)

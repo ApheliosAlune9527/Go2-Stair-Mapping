@@ -18,7 +18,7 @@ def schedule_mapper(context):
         name="laserMapping",
         parameters=parameters,
         sigterm_timeout="30",
-        output="screen",
+        output="log",
     )
     # Resolve the period while the include's launch scope is still active.
     delay = float(LaunchConfiguration("mapper_start_delay_s").perform(context))
@@ -31,17 +31,17 @@ def generate_launch_description():
         executable="parameter_blackboard",
         name="parameter_blackboard",
         parameters=[config_file("go2_camera_d435i_640x480.yaml")],
-        output="screen",
+        output="log",
     )
     odom_adapter = Node(
         package="go2_fastlivo2_nav_ros",
         executable="odom_adapter",
-        output="screen",
+        output="log",
     )
     cloud_throttler = Node(
         package="go2_fastlivo2_nav_ros",
         executable="viz_cloud_throttler",
-        output="screen",
+        output="log",
         parameters=[{
             "voxel_size": ParameterValue(LaunchConfiguration("viz_voxel_size"), value_type=float),
             "max_rate_hz": ParameterValue(LaunchConfiguration("viz_max_rate_hz"), value_type=float),
@@ -52,7 +52,7 @@ def generate_launch_description():
         package="go2_fastlivo2_nav_ros",
         executable="viz_cloud_throttler",
         name="viz_livox_360_throttler",
-        output="screen",
+        output="log",
         parameters=[{
             "input_topic": "/livox/lidar",
             "output_topic": "/viz/livox_360",
