@@ -434,16 +434,22 @@ class ConfigTests(unittest.TestCase):
             self.assertIs(node.get("ros__parameters", node.get(name, {}).get("ros__parameters"))["use_sim_time"], False)
         self.assertEqual(nav2["bt_navigator"]["ros__parameters"]["global_frame"], "map")
         self.assertEqual(nav2["bt_navigator"]["ros__parameters"]["odom_topic"], "/odom")
-        plan = nav2["controller_server"]["ros__parameters"]["FollowPath"]
+        controller = nav2["controller_server"]["ros__parameters"]
+        plan = controller["FollowPath"]
         self.assertEqual((plan["max_vel_x"], plan["max_vel_y"], plan["max_vel_theta"]), (0.25, 0.12, 0.45))
         self.assertEqual((plan["max_speed_xy"], plan["min_vel_y"]), (0.25, -0.12))
         self.assertIn("ObstacleFootprint", plan["critics"])
+        self.assertNotIn("Twirling", plan["critics"])
+        # Keep DWB single-step dynamic window above Go2's standstill leg-stepping deadband.
+        ctrl_hz = controller["controller_frequency"]
+        self.assertGreaterEqual(plan["acc_lim_x"] / ctrl_hz, 0.10)
+        self.assertGreaterEqual(plan["acc_lim_theta"] / ctrl_hz, 0.15)
         self.assertEqual(nav2["planner_server"]["ros__parameters"]["GridBased"]["plugin"],
                          "nav2_smac_planner/SmacPlanner2D")
         self.assertEqual(nav2["velocity_smoother"]["ros__parameters"]["max_velocity"], [0.25, 0.15, 0.45])
         for scope, size, update, publish, resolution, obstacle_range, raytrace_range, infl_r in (
-            ("local_costmap", 8, 5.0, 2.0, 0.05, 5.0, 5.5, 0.42),
-            ("global_costmap", 30, 1.5, 1.0, 0.10, 7.0, 7.5, 0.50),
+            ("local_costmap", 6, 5.0, 2.0, 0.05, 5.0, 5.5, 0.34),
+            ("global_costmap", 20, 1.5, 1.0, 0.10, 7.0, 7.5, 0.42),
         ):
             with self.subTest(costmap=scope):
                 params = nav2[scope][scope]["ros__parameters"]

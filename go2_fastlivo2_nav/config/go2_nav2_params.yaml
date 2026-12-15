@@ -11,7 +11,7 @@ controller_server:
   ros__parameters:
     use_sim_time: false
     odom_topic: /odom
-    controller_frequency: 20.0
+    controller_frequency: 15.0
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.001
     min_theta_velocity_threshold: 0.001
@@ -21,8 +21,8 @@ controller_server:
     controller_plugins: [FollowPath]
     progress_checker:
       plugin: nav2_controller::SimpleProgressChecker
-      required_movement_radius: 0.15
-      movement_time_allowance: 10.0
+      required_movement_radius: 0.12
+      movement_time_allowance: 6.5
     goal_checker:
       plugin: nav2_controller::SimpleGoalChecker
       stateful: true
@@ -38,16 +38,16 @@ controller_server:
       min_speed_xy: 0.0
       max_speed_xy: 0.25
       min_speed_theta: 0.0
-      acc_lim_x: 0.35
-      acc_lim_y: 0.25
-      acc_lim_theta: 0.8
-      decel_lim_x: -0.5
-      decel_lim_y: -0.35
-      decel_lim_theta: -1.0
-      vx_samples: 18
-      vy_samples: 5
-      vtheta_samples: 24
-      sim_time: 1.8
+      acc_lim_x: 2.5
+      acc_lim_y: 1.5
+      acc_lim_theta: 3.5
+      decel_lim_x: -2.5
+      decel_lim_y: -1.5
+      decel_lim_theta: -3.5
+      vx_samples: 12
+      vy_samples: 3
+      vtheta_samples: 15
+      sim_time: 1.4
       linear_granularity: 0.05
       angular_granularity: 0.025
       transform_tolerance: 0.2
@@ -55,18 +55,17 @@ controller_server:
       trans_stopped_velocity: 0.03
       short_circuit_trajectory_evaluation: true
       stateful: true
-      critics: [RotateToGoal, Oscillation, ObstacleFootprint, GoalAlign, PathAlign, PathDist, GoalDist, Twirling]
-      ObstacleFootprint.scale: 0.04
-      PathAlign.scale: 36.0
+      critics: [RotateToGoal, Oscillation, ObstacleFootprint, GoalAlign, PathAlign, PathDist, GoalDist]
+      ObstacleFootprint.scale: 0.02
+      PathAlign.scale: 32.0
       PathAlign.forward_point_distance: 0.325
-      GoalAlign.scale: 10.0
+      GoalAlign.scale: 16.0
       GoalAlign.forward_point_distance: 0.325
-      PathDist.scale: 40.0
-      GoalDist.scale: 12.0
+      PathDist.scale: 32.0
+      GoalDist.scale: 20.0
       RotateToGoal.scale: 32.0
       RotateToGoal.slowing_factor: 5.0
       RotateToGoal.lookahead_time: -1.0
-      Twirling.scale: 6.0
 
 local_costmap:
   local_costmap:
@@ -77,11 +76,11 @@ local_costmap:
       global_frame: map
       robot_base_frame: base_link
       rolling_window: true
-      width: 8
-      height: 8
+      width: 6
+      height: 6
       resolution: 0.05
       footprint: '[[0.35, 0.155], [0.35, -0.155], [-0.35, -0.155], [-0.35, 0.155]]'
-      footprint_padding: 0.04
+      footprint_padding: 0.02
       transform_tolerance: 0.3
       plugins: [obstacle_layer, inflation_layer]
       obstacle_layer:
@@ -100,8 +99,8 @@ local_costmap:
           raytrace_max_range: 5.5
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
-        cost_scaling_factor: 5.5
-        inflation_radius: 0.42
+        cost_scaling_factor: 8.0
+        inflation_radius: 0.34
       always_send_full_costmap: true
 
 global_costmap:
@@ -113,12 +112,12 @@ global_costmap:
       global_frame: map
       robot_base_frame: base_link
       rolling_window: true
-      width: 30
-      height: 30
+      width: 20
+      height: 20
       resolution: 0.10
       track_unknown_space: true
       footprint: '[[0.35, 0.155], [0.35, -0.155], [-0.35, -0.155], [-0.35, 0.155]]'
-      footprint_padding: 0.04
+      footprint_padding: 0.02
       transform_tolerance: 0.3
       plugins: [obstacle_layer, inflation_layer]
       obstacle_layer:
@@ -137,8 +136,8 @@ global_costmap:
           raytrace_max_range: 7.5
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
-        cost_scaling_factor: 4.5
-        inflation_radius: 0.50
+        cost_scaling_factor: 6.0
+        inflation_radius: 0.42
       always_send_full_costmap: true
 
 planner_server:
@@ -153,8 +152,8 @@ planner_server:
       allow_unknown: true
       max_iterations: 1000000
       max_on_approach_iterations: 1000
-      max_planning_time: 2.0
-      cost_travel_multiplier: 3.0
+      max_planning_time: 1.5
+      cost_travel_multiplier: 2.0
       use_final_approach_orientation: false
       smoother:
         max_iterations: 1000
@@ -190,8 +189,8 @@ behavior_server:
     transform_tolerance: 0.2
     simulate_ahead_time: 1.0
     max_rotational_vel: 0.45
-    min_rotational_vel: 0.10
-    rotational_acc_lim: 0.8
+    min_rotational_vel: 0.18
+    rotational_acc_lim: 1.2
 
 waypoint_follower:
   ros__parameters:
@@ -211,8 +210,8 @@ velocity_smoother:
     feedback: OPEN_LOOP
     max_velocity: [0.25, 0.15, 0.45]
     min_velocity: [-0.25, -0.15, -0.45]
-    max_accel: [0.35, 0.25, 0.8]
-    max_decel: [-0.5, -0.35, -1.0]
+    max_accel: [0.5, 0.35, 1.2]
+    max_decel: [-0.7, -0.5, -1.5]
     odom_topic: /odom
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
